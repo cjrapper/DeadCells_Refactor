@@ -16,3 +16,16 @@
 
 ---
 
+
+
+---
+
+## 待补（这块是当前最薄的）
+
+- [ ] `Collider2D` 家族：Box / Circle / Capsule / Composite / Tilemap
+- [ ] `Rigidbody2D` 的 Body Type（Dynamic / Kinematic / Static）与什么时候用哪个
+- [ ] `IsTrigger` vs 实体碰撞
+- [ ] `Physics2D.OverlapCircle` / `Raycast` / `BoxCast` 的区别与层掩码
+- [ ] 碰撞矩阵（Layer Collision Matrix）怎么配
+- [ ] 连续碰撞检测（CCD）与高速穿透
+- [ ] `OnCollisionEnter2D` vs `OnTriggerEnter2D` 的参数与触发条件
