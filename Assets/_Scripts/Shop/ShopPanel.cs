@@ -6,10 +6,12 @@ using DeadCells.Data;
 using DeadCells.Core;
 using DeadCells.Player;
 using System;
+using ShowTime = DeadCells.Shop.ShopTime;
 namespace DeadCells.Shop
 {
     public class ShopPanel:MonoBehaviour
     {
+        public SpecialOffer offer;
         private ShopData currentShop;
         private PlayerCombat playerCombat;
         private PlayerInventory inventory;
@@ -31,6 +33,15 @@ namespace DeadCells.Shop
             }
             Instance = this;
             // 创建内容容器
+            if(playerCombat == null)
+            {
+                playerCombat = FindObjectOfType<PlayerCombat>();
+                if(playerCombat == null)
+                {
+                    Debug.LogError("PlayerCombat not found in the scene.");
+                    return;
+                }
+            }
             var go = new GameObject("Content",typeof(RectTransform),typeof(Image));
             go.transform.SetParent(transform,false);
             RectTransform rt = go.GetComponent<RectTransform>();
@@ -46,6 +57,17 @@ namespace DeadCells.Shop
 
         public void Open(ShopData shop)
         {
+            if(shop == null) return;
+            currentShop = shop;
+            //生成一个随机的特价商品
+            if(offer==null||offer.dayKey!=ShowTime.Today)
+            {
+                offer = new SpecialOffer
+                {
+                    dayKey = ShowTime.Today,
+                    item = currentShop.items[UnityEngine.Random.Range(0,currentShop.items.Count)]
+                };
+            }
             //获取playerWallet和playerInventory
             if(playerInput == null)
             {
@@ -74,12 +96,11 @@ namespace DeadCells.Shop
                     return;
                 }
             }
-            if(shop == null) return;
             playerInput.InPutLocked = true;
-            currentShop = shop;
             content.gameObject.SetActive(true);
             IsOpen = true;
             Refresh();
+            Debug.Log($"今天是{ShopTime.Today}，特价商品是{offer.item.itemName}，原价{offer.item.price}G，折扣{offer.discountPermile/10f}%");
         }
         public void Close()
         {
@@ -131,7 +152,7 @@ namespace DeadCells.Shop
             leftRT.sizeDelta = new Vector2(320f,40f);
             leftRT.anchoredPosition = new Vector2(16f,0f);
             // 右侧文本
-            TextMeshProUGUI right = UIFactory.CreateText(row.transform,"Right", $"{item.price} G",20);
+            TextMeshProUGUI right = UIFactory.CreateText(row.transform,"Right", $"{ShopPricing.GetPrice(item, offer, ShopTime.Today)} G",20);
             RectTransform rightRT = right.rectTransform;
             rightRT.anchorMin = new Vector2(0.5f,0.5f);
             rightRT.anchorMax = new Vector2(1f,0.5f);
@@ -151,10 +172,10 @@ namespace DeadCells.Shop
         {
             if(wallet == null)
             {
-                
+
                 Debug.LogError("PlayerWallet not found in the scene.");
             }
-            if(wallet.TrySpendCoins(item.price))
+            if(wallet.TrySpendCoins(ShopPricing.GetPrice(item, offer, ShopTime.Today)))
             {
                 // 购买成功
                 if(item.itemType == ShopItemType.Weapon && item.weapon != null)
@@ -169,7 +190,6 @@ namespace DeadCells.Shop
                 {
                     Debug.LogWarning("Unknown item type or missing weapon data for " + item.itemName);
                 }
-                inventory.AddItem(item,1);
                 Refresh();
             }
             else
